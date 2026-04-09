@@ -1,0 +1,2 @@
+Read all the content of the docs/ folder before making any changes.
+Every time you make changes, update the related files in the docs folder, also before making a change, check if there is already an instruction file that concerns that topic, so that you can be more efficient and precise.
