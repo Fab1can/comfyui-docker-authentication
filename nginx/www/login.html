@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ComfyUI — Authentication</title>
+<style>
+  :root {
+    --bg: #0d0d10;
+    --panel: #16161c;
+    --border: #2a2a33;
+    --text: #e8e8ec;
+    --muted: #9a9aa5;
+    --accent: #4f8cff;
+    --accent-hover: #6aa1ff;
+    --danger: #ff5c5c;
+    --danger-bg: rgba(255, 92, 92, 0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(1200px 600px at 50% -10%, #1c1c26 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .card {
+    width: min(92vw, 380px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 24px 22px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 19px;
+    font-weight: 600;
+    text-align: center;
+    margin: 0 0 6px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    margin: 0 0 22px;
+    line-height: 1.45;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 22px;
+    letter-spacing: 0.35em;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #0d0d11;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.22);
+  }
+  input[type="text"].invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(255, 92, 92, 0.18);
+  }
+  input[type="text"]:disabled {
+    opacity: 0.6;
+  }
+  button {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+  }
+  button:hover { background: var(--accent-hover); }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .spinner {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: -2px;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--danger);
+    background: var(--danger-bg);
+    border: 1px solid rgba(255, 92, 92, 0.35);
+    border-radius: 8px;
+    line-height: 1.4;
+  }
+  .hint {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .hint code {
+    display: block;
+    margin-top: 6px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #0d0d11;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: #c9d4ff;
+    user-select: all;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo" aria-hidden="true">
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="42" height="42" rx="10" fill="#16161c" stroke="#2a2a33"/>
+      <path d="M22 13.5c-3.9 0-7 3.1-7 7V25h-1.5c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h17c1.1 0 2-.9 2-2v-7c0-1.1-.9-2-2-2H29v-4.5c0-3.9-3.1-7-7-7zm0 3c2.2 0 4 1.8 4 4V25h-8v-4.5c0-2.2 1.8-4 4-4z" fill="#4f8cff"/>
+    </svg>
+  </div>
+  <h1>ComfyUI Authentication</h1>
+  <p class="sub">This instance is protected.<br>Enter the one-time code shown in the auth-server logs.</p>
+  <form id="otp-form" autocomplete="off">
+    <label for="otp">One-time code (OTP)</label>
+    <input id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5"
+           placeholder="•••••" autocomplete="one-time-code" autofocus aria-label="One-time code">
+    <button id="submit" type="submit">Log in</button>
+    <div id="error" class="error" role="alert"></div>
+  </form>
+  <div class="hint">
+    Where do I find the OTP?
+    <code>docker compose logs auth-server | grep OTP</code>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var form = document.getElementById('otp-form');
+  var input = document.getElementById('otp');
+  var button = document.getElementById('submit');
+  var errorBox = document.getElementById('error');
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = 'block';
+  }
+
+  function hideError() {
+    errorBox.style.display = 'none';
+  }
+
+  function setLoading(loading) {
+    button.disabled = loading;
+    input.disabled = loading;
+    button.innerHTML = loading
+      ? '<span class="spinner"></span>Verifying\u2026'
+      : 'Log in';
+  }
+
+  input.addEventListener('input', function () {
+    input.value = input.value.replace(/\D/g, '').slice(0, 5);
+    input.classList.remove('invalid');
+    hideError();
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+
+    var otp = input.value.trim();
+    if (!/^\d{5}$/.test(otp)) {
+      input.classList.add('invalid');
+      showError('Please enter the 5-digit one-time code.');
+      input.focus();
+      return;
+    }
+
+    setLoading(true);
+
+    fetch('/auth/login?otp=' + encodeURIComponent(otp), {
+      method: 'GET',
+      credentials: 'same-origin'
+    })
+      .then(function (response) {
+        return response.json()
+          .catch(function () { return {}; })
+          .then(function (data) { return { response: response, data: data }; });
+      })
+      .then(function (result) {
+        var response = result.response;
+        var data = result.data;
+
+        if (response.ok && data.success) {
+          window.location.href = '/';
+          return;
+        }
+
+        if (response.status === 429) {
+          showError('Too many failed attempts. Please wait a few minutes and try again.');
+        } else if (response.status === 401) {
+          showError('Invalid or expired code. The OTP rotates every 30 seconds \u2014 copy the latest one from the logs.');
+        } else if (response.status === 400) {
+          showError('Please enter the one-time code.');
+        } else {
+          showError('Authentication failed (' + response.status + '). Check the auth-server logs.');
+        }
+      })
+      .catch(function () {
+        showError('Could not reach the authentication service. Please try again.');
+      })
+      .finally(function () {
+        setLoading(false);
+        input.focus();
+      });
+  });
+})();
+</script>
+</body>
+</html>

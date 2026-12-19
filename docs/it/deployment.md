@@ -73,10 +73,13 @@ L'OTP ruota ogni 30 secondi (configurabile). Copia il valore più recente.
 Apri un browser e naviga verso:
 
 ```
-http://localhost:8188/auth/login?otp=<OTP>
+http://localhost:8188
 ```
 
-Oppure usa `curl`:
+Senza un cookie JWT valido, Nginx mostra automaticamente la pagina di login con il form OTP: inserisci il codice corrente e premi **Log in**.  
+In caso di successo vieni reindirizzato a ComfyUI.
+
+In alternativa, puoi autenticarti da linea di comando:
 
 ```bash
 curl -c cookies.txt "http://localhost:8188/auth/login?otp=<OTP>"

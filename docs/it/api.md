@@ -30,14 +30,16 @@ Autenticazione con l'OTP corrente e ricezione di un JWT salvato come cookie HTTP
 ### Risposta di successo — `200 OK`
 
 ```json
-{ "message": "Login successful" }
+{ "success": true, "token": "<TOKEN>" }
 ```
 
 La risposta imposta anche:
 
 ```
-Set-Cookie: jwt=<TOKEN>; Path=/; HttpOnly; SameSite=Strict; Max-Age=<secondi>
+Set-Cookie: jwt=<TOKEN>; Path=/; HttpOnly; SameSite=Lax; Max-Age=<secondi>
 ```
+
+> È l'endpoint chiamato dal form di login web (`/login`), che dopo il successo reindirizza il browser a `/`.
 
 ### Risposte di errore
 

@@ -1,7 +1,8 @@
 # ComfyUI Docker Authentication — Project Overview
 
 ComfyUI Docker Authentication is a containerised security layer that adds **OTP-based login and JWT-protected access** to a [ComfyUI](https://github.com/comfyanonymous/ComfyUI) instance.  
-Every HTTP request (including WebSocket upgrades) is intercepted by Nginx, which forwards an auth-sub-request to a lightweight Express.js service before letting the traffic reach ComfyUI.
+Every HTTP request (including WebSocket upgrades) is intercepted by Nginx, which forwards an auth-sub-request to a lightweight Express.js service before letting the traffic reach ComfyUI.  
+Unauthenticated browser visitors are redirected to a login page (`/login`) with a form to enter the current OTP.
 
 ---
 
@@ -24,7 +25,7 @@ Every HTTP request (including WebSocket upgrades) is intercepted by Nginx, which
 |---|---|---|---|
 | `comfyui` | `zeroclue/comfyui:ultra-slim-torch2.8.0-cu128` | 8188 | AI image-generation UI |
 | `auth-server` | `./auth-server` (Node 20 Alpine) | 3001 | OTP generation, JWT issuance, token verification |
-| `nginx` | `nginx:alpine` | 80 (mapped to `HOST_PORT`) | Reverse proxy, auth gate |
+| `nginx` | `nginx:alpine` | 80 (mapped to `HOST_PORT`) | Reverse proxy, auth gate, OTP login page |
 
 ---
 

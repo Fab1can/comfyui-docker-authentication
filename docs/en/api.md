@@ -30,14 +30,16 @@ Authenticate with the current OTP and receive a JWT stored as an HTTP-only cooki
 ### Success response — `200 OK`
 
 ```json
-{ "message": "Login successful" }
+{ "success": true, "token": "<TOKEN>" }
 ```
 
 Response also sets:
 
 ```
-Set-Cookie: jwt=<TOKEN>; Path=/; HttpOnly; SameSite=Strict; Max-Age=<seconds>
+Set-Cookie: jwt=<TOKEN>; Path=/; HttpOnly; SameSite=Lax; Max-Age=<seconds>
 ```
+
+> This is the endpoint called by the web login form (`/login`), which then redirects the browser to `/`.
 
 ### Error responses
 

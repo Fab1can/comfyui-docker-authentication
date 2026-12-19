@@ -18,11 +18,53 @@ Docker Compose maps this to `HOST_PORT` on the host.
 
 ---
 
+### 401 error handling — JSON or login form
+
+```nginx
+    proxy_intercept_errors on;
+    error_page 401 = @auth_unauthorized;
+
+    location @auth_unauthorized {
+        if ($http_accept ~* "text/html") {
+            return 302 /login;
+        }
+        default_type application/json;
+        return 401 '{"error":"Unauthorized","message":"Missing or invalid auth cookie"}';
+    }
+```
+
+`proxy_intercept_errors on` lets Nginx intercept the 401 errors raised by `auth_request` and replace them with a custom response.
+
+When a protected request fails authentication, Nginx distinguishes the client type via the `Accept` header:
+- **Browsers** (`Accept: text/html`) → `302` redirect to `/login`, the public OTP form page.
+- **API / fetch / WebSocket clients** → unchanged `401` JSON response, so clients expecting JSON are not confused.
+
+---
+
+### `/login` — OTP login form page
+
+```nginx
+    location = /login {
+        auth_request off;
+        root /usr/share/nginx/html;
+        try_files /login.html =404;
+    }
+```
+
+The only public static location: it serves `nginx/www/login.html` (mounted read-only at `/usr/share/nginx/html` via Docker Compose) without requiring authentication.  
+The page shows an OTP form and calls `GET /auth/login?otp=...` via `fetch`; on success it sets the `jwt` cookie and redirects to `/`.
+
+---
+
 ### `/auth/` — public authentication routes
 
 ```nginx
     location /auth/ {
         auth_request off;
+
+        # Let the auth-server's own error responses (401 "Invalid OTP",
+        # 429 rate limit) pass through instead of applying error_page 401.
+        proxy_intercept_errors off;
 
         proxy_pass         http://auth-server:3001/;
         proxy_set_header   Host              $host;
@@ -33,6 +75,7 @@ Docker Compose maps this to `HOST_PORT` on the host.
 ```
 
 `auth_request off` explicitly disables the JWT check for this prefix, so unauthenticated clients can reach the login endpoint.  
+`proxy_intercept_errors off` is required so the global `error_page 401` does not replace the auth-server's own error responses (e.g. `401 Invalid OTP` or `429 Too many login attempts`): the login form must read the original JSON to show the right message.  
 Requests to `/auth/login`, `/auth/logout`, etc. are proxied to port 3001 of the `auth-server` container.
 
 ---
@@ -106,6 +149,7 @@ A dedicated block for the health endpoint with logging suppressed to avoid noise
 
 | Path pattern | Auth required | Upstream |
 |---|---|---|
+| `/login` | No | Static file `nginx/www/login.html` |
 | `/auth/*` | No | `auth-server:3001` |
 | `/auth/health` | No | `auth-server:3001/health` |
 | `/_auth_request` | Internal only | `auth-server:3001/verify` |
@@ -116,6 +160,7 @@ A dedicated block for the health endpoint with logging suppressed to avoid noise
 ## Security considerations
 
 - The `/_auth_request` location is `internal`, so it is not reachable from the internet.
-- The JWT cookie is `httpOnly` and `sameSite=strict`, limiting CSRF and XSS exposure.
+- The JWT cookie is `httpOnly` and `sameSite=lax`, limiting CSRF and XSS exposure.
+- The `/login` page is the only public static content: every other path requires a valid JWT.
 - All auth validation logic lives in the `auth-server`; Nginx only acts as a gate.
 - If `auth-server` becomes unavailable, all requests to ComfyUI will return 500 (fail-closed behaviour).

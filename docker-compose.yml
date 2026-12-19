@@ -32,6 +32,7 @@ services:
       - "${HOST_PORT}:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx/www:/usr/share/nginx/html:ro
     depends_on:
       - comfyui
       - auth-server
