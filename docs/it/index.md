@@ -23,7 +23,7 @@ I visitatori browser non autenticati vengono reindirizzati a una pagina di login
 
 | Servizio | Immagine / Sorgente | Porta interna | Scopo |
 |---|---|---|---|
-| `comfyui` | `zeroclue/comfyui:ultra-slim-torch2.8.0-cu128` | 8188 | Interfaccia UI per la generazione di immagini AI |
+| `comfyui` | `zeroclue/comfyui:ultra-slim-torch2.8.0-cu128` | 3000 | Interfaccia UI per la generazione di immagini AI |
 | `auth-server` | `./auth-server` (Node 20 Alpine) | 3001 | Generazione OTP, emissione JWT, verifica token |
 | `nginx` | `nginx:alpine` | 80 (mappato su `HOST_PORT`) | Reverse proxy, gateway di autenticazione, pagina di login OTP |
 

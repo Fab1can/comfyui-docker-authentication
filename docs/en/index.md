@@ -23,7 +23,7 @@ Unauthenticated browser visitors are redirected to a login page (`/login`) with 
 
 | Service | Image / Source | Internal port | Purpose |
 |---|---|---|---|
-| `comfyui` | `zeroclue/comfyui:ultra-slim-torch2.8.0-cu128` | 8188 | AI image-generation UI |
+| `comfyui` | `zeroclue/comfyui:ultra-slim-torch2.8.0-cu128` | 3000 | AI image-generation UI |
 | `auth-server` | `./auth-server` (Node 20 Alpine) | 3001 | OTP generation, JWT issuance, token verification |
 | `nginx` | `nginx:alpine` | 80 (mapped to `HOST_PORT`) | Reverse proxy, auth gate, OTP login page |
 

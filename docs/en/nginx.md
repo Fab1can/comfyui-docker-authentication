@@ -99,6 +99,11 @@ A dedicated block for the health endpoint with logging suppressed to avoid noise
     location = /_auth_request {
         internal;
 
+        # Disable error interception here: if the auth-server's 401 went through
+        # error_page it would become a 302, and auth_request would fail
+        # with 500 "unexpected status".
+        proxy_intercept_errors off;
+
         proxy_pass              http://auth-server:3001/verify;
         proxy_pass_request_body off;
         proxy_set_header        Content-Length   "";
@@ -107,6 +112,7 @@ A dedicated block for the health endpoint with logging suppressed to avoid noise
 ```
 
 `internal` prevents clients from calling this location directly (returns 404 if requested externally).  
+`proxy_intercept_errors off` is essential: the 401 returned by `/verify` must reach `auth_request` unchanged (it is handled as a deny); if the global `error_page 401` intercepted it and turned it into a 302 redirect, `auth_request` would fail with 500.  
 `proxy_pass_request_body off` and `Content-Length ""` avoid sending the original request body to the auth-server, which only needs to verify the token.  
 `Authorization "Bearer $cookie_jwt"` translates the `jwt` HTTP-only cookie into the `Authorization` header expected by `verifyToken` middleware.
 
@@ -118,7 +124,7 @@ A dedicated block for the health endpoint with logging suppressed to avoid noise
     location / {
         auth_request /_auth_request;
 
-        proxy_pass         http://comfyui:8188;
+        proxy_pass         http://comfyui:3000;
         proxy_set_header   Host              $host;
         proxy_set_header   X-Real-IP         $remote_addr;
         proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
@@ -153,7 +159,7 @@ A dedicated block for the health endpoint with logging suppressed to avoid noise
 | `/auth/*` | No | `auth-server:3001` |
 | `/auth/health` | No | `auth-server:3001/health` |
 | `/_auth_request` | Internal only | `auth-server:3001/verify` |
-| `/*` (everything else) | **Yes** (JWT cookie) | `comfyui:8188` |
+| `/*` (everything else) | **Yes** (JWT cookie) | `comfyui:3000` |
 
 ---
 

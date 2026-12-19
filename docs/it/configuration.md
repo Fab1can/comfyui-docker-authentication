@@ -29,7 +29,7 @@ ports:
 | `MAX_LOGIN_ATTEMPTS` | `5` | Numero massimo di tentativi di login falliti prima del blocco |
 | `MAX_LOGIN_ATTEMPTS_TIME_WINDOW` | `600000` | Millisecondi in cui vengono contati i tentativi falliti (default: 10 minuti) |
 | `LOCKOUT_DURATION` | `600000` | Millisecondi per cui un IP rimane bloccato dopo aver superato il limite di tentativi (default: 10 minuti) |
-| `COMFYUI_HOST` | `http://comfyui:8188` | Indirizzo interno del servizio ComfyUI (informativo, non usato direttamente in server.js) |
+| `COMFYUI_HOST` | `http://comfyui:3000` | Indirizzo interno del servizio ComfyUI (informativo, non usato direttamente in server.js) |
 | `NODE_ENV` | — | Impostato a `production` in `docker-compose.yml`; abilita il flag `secure` sul cookie JWT |
 
 ---

@@ -99,6 +99,11 @@ Blocco dedicato all'endpoint di health con il logging disabilitato per evitare r
     location = /_auth_request {
         internal;
 
+        # Disattiva qui l'intercettazione degli errori: se il 401 dell'auth-server
+        # passasse da error_page diventerebbe un 302, e auth_request
+        # fallirebbe con 500 "unexpected status".
+        proxy_intercept_errors off;
+
         proxy_pass              http://auth-server:3001/verify;
         proxy_pass_request_body off;
         proxy_set_header        Content-Length   "";
@@ -107,6 +112,7 @@ Blocco dedicato all'endpoint di health con il logging disabilitato per evitare r
 ```
 
 `internal` impedisce ai client di chiamare direttamente questa location (restituisce 404 se richiesta dall'esterno).  
+`proxy_intercept_errors off` è fondamentale: il 401 restituito da `/verify` deve raggiungere `auth_request` inalterato (che lo gestisce come diniego); se venisse intercettato dal `error_page 401` globale e convertito in un redirect 302, `auth_request` fallirebbe con 500.  
 `proxy_pass_request_body off` e `Content-Length ""` evitano di inviare il corpo della richiesta originale all'auth-server, che deve solo verificare il token.  
 `Authorization "Bearer $cookie_jwt"` traduce il cookie HTTP-only `jwt` nell'header `Authorization` atteso dal middleware `verifyToken`.
 
@@ -118,7 +124,7 @@ Blocco dedicato all'endpoint di health con il logging disabilitato per evitare r
     location / {
         auth_request /_auth_request;
 
-        proxy_pass         http://comfyui:8188;
+        proxy_pass         http://comfyui:3000;
         proxy_set_header   Host              $host;
         proxy_set_header   X-Real-IP         $remote_addr;
         proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
@@ -153,7 +159,7 @@ Blocco dedicato all'endpoint di health con il logging disabilitato per evitare r
 | `/auth/*` | No | `auth-server:3001` |
 | `/auth/health` | No | `auth-server:3001/health` |
 | `/_auth_request` | Solo interno | `auth-server:3001/verify` |
-| `/*` (tutto il resto) | **Sì** (cookie JWT) | `comfyui:8188` |
+| `/*` (tutto il resto) | **Sì** (cookie JWT) | `comfyui:3000` |
 
 ---
 
